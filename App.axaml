@@ -1,0 +1,70 @@
+
+<Application xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             x:Class="FinancialApplication.App"
+             RequestedThemeVariant="Light">
+
+    <Application.Styles>
+        <FluentTheme />
+
+    </Application.Styles>
+
+    <Application.Resources>
+        <ResourceDictionary>
+            <ResourceDictionary.ThemeDictionaries>
+
+                <!-- LIGHT THEME -->
+                <ResourceDictionary x:Key="Light">
+
+                    <SolidColorBrush x:Key="WindowBackground" Color="#F9FAFB"/>
+                    <SolidColorBrush x:Key="CardBackground" Color="#FFFFFF"/>
+                    <SolidColorBrush x:Key="CardBorder" Color="#D9D9D9"/>
+
+                    <SolidColorBrush x:Key="TextPrimary" Color="#111827"/>
+                    <SolidColorBrush x:Key="TextSecondary" Color="#6B7280"/>
+
+                    <SolidColorBrush x:Key="InputBackground" Color="#FFFFFF"/>
+                    <SolidColorBrush x:Key="InputBorder" Color="#D1D5DB"/>
+
+                    <SolidColorBrush x:Key="Accent" Color="#337CF0"/>
+
+                    <SolidColorBrush x:Key="ChipBackground" Color="#EEF1F5"/>
+                    <SolidColorBrush x:Key="Success" Color="#15803D"/>
+                    <SolidColorBrush x:Key="SuccessBackground" Color="#E6F4EC"/>
+                    <SolidColorBrush x:Key="Warning" Color="#92631A"/>
+                    <SolidColorBrush x:Key="WarningBackground" Color="#FBF1D4"/>
+                    <SolidColorBrush x:Key="Danger" Color="#B3403F"/>
+                    <SolidColorBrush x:Key="DangerBackground" Color="#F6E6E6"/>
+
+                </ResourceDictionary>
+
+                <!-- DARK THEME -->
+                <ResourceDictionary x:Key="Dark">
+
+                    <SolidColorBrush x:Key="WindowBackground" Color="#111827"/>
+                    <SolidColorBrush x:Key="CardBackground" Color="#1F2937"/>
+                    <SolidColorBrush x:Key="CardBorder" Color="#374151"/>
+
+                    <SolidColorBrush x:Key="TextPrimary" Color="#F9FAFB"/>
+                    <SolidColorBrush x:Key="TextSecondary" Color="#9CA3AF"/>
+
+                    <SolidColorBrush x:Key="InputBackground" Color="#374151"/>
+                    <SolidColorBrush x:Key="InputBorder" Color="#4B5563"/>
+
+                    <SolidColorBrush x:Key="Accent" Color="#337CF0"/>
+
+                    <SolidColorBrush x:Key="ChipBackground" Color="#374151"/>
+                    <SolidColorBrush x:Key="Success" Color="#34D399"/>
+                    <SolidColorBrush x:Key="SuccessBackground" Color="#12372B"/>
+                    <SolidColorBrush x:Key="Warning" Color="#FBBF24"/>
+                    <SolidColorBrush x:Key="WarningBackground" Color="#3B2F12"/>
+                    <SolidColorBrush x:Key="Danger" Color="#F87171"/>
+                    <SolidColorBrush x:Key="DangerBackground" Color="#3F1D1D"/>
+
+                </ResourceDictionary>
+
+            </ResourceDictionary.ThemeDictionaries>
+        </ResourceDictionary>
+    </Application.Resources>
+
+</Application>

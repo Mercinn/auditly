@@ -1,0 +1,1061 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+        xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+        xmlns:local="using:FinancialApplication"
+        x:DataType="local:MainWindow"
+        mc:Ignorable="d" d:DesignWidth="1024" d:DesignHeight="600"
+        x:Class="FinancialApplication.MainWindow"
+        Width="1024"
+        Height="600"
+        MinWidth="700"
+        MinHeight="400"
+        RequestedThemeVariant="Light"
+        Background="{DynamicResource WindowBackground}"
+        Title="Auditly 1.0">
+
+        <Window.Resources>
+
+            <!-- One row of a transaction list (used on Overview and Transactions) -->
+            <DataTemplate x:Key="TransactionRow" x:DataType="local:Transaction">
+                                    <Border BorderBrush="{DynamicResource CardBorder}"
+                                            BorderThickness="0,0,0,1"
+                                            Padding="21,12">
+                                        <Grid ColumnDefinitions="3*,2*,2*,2*,40">
+                                            <StackPanel Grid.Column="0" Orientation="Horizontal" Spacing="12">
+                                                <Border Width="36" Height="36" CornerRadius="10" Background="{DynamicResource ChipBackground}">
+                                                    <TextBlock Text="{Binding initials}" FontSize="11" FontWeight="SemiBold"
+                                                               Foreground="{DynamicResource TextSecondary}"
+                                                               HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                                </Border>
+                                                <TextBlock Text="{Binding transactionName}" FontWeight="SemiBold"
+                                                           Foreground="{DynamicResource TextPrimary}" VerticalAlignment="Center"/>
+                                            </StackPanel>
+                                            <Border Grid.Column="1" Classes="chip" HorizontalAlignment="Left" VerticalAlignment="Center">
+                                                <TextBlock Text="{Binding transactionCategory}"/>
+                                            </Border>
+                                            <TextBlock Grid.Column="2" Text="{Binding date, StringFormat='{}{0:MMM d, yyyy}'}"
+                                                       Foreground="{DynamicResource TextSecondary}" VerticalAlignment="Center"/>
+                                            <TextBlock Grid.Column="3" Text="{Binding amountText}" Classes="amount"
+                                                       Classes.income="{Binding isIncome}"
+                                                       HorizontalAlignment="Right" VerticalAlignment="Center"/>
+                                            <Button Grid.Column="4" Classes="menu" Content="···" HorizontalAlignment="Right"/>
+                                        </Grid>
+                                    </Border>
+                                </DataTemplate>
+
+            <!-- One invoice card on the Invoices tab -->
+            <DataTemplate x:Key="InvoiceCard" x:DataType="local:Invoice">
+                <Border Classes="card" Padding="24" Margin="6">
+                    <StackPanel Spacing="10">
+                        <Grid ColumnDefinitions="*,Auto">
+                            <TextBlock Grid.Column="0" Classes="columnHeader" Text="{Binding number}" VerticalAlignment="Center"/>
+                            <Border Grid.Column="1" Classes="chip"
+                                    Classes.paid="{Binding isPaid}"
+                                    Classes.due="{Binding isDue}"
+                                    Classes.overdue="{Binding isOverdue}">
+                                <TextBlock Text="{Binding statusText}"/>
+                            </Border>
+                        </Grid>
+                        <TextBlock Text="{Binding client}" FontSize="16" Foreground="{DynamicResource TextPrimary}" TextTrimming="CharacterEllipsis"/>
+                        <TextBlock Text="{Binding amountText}" FontSize="26" FontWeight="Bold" Foreground="{DynamicResource TextPrimary}"/>
+                        <TextBlock Text="{Binding detailText}" Classes="pageSubtitle"/>
+                        <Grid ColumnDefinitions="*,Auto" Margin="0,4,0,0">
+                            <Button Grid.Column="0" Classes="secondary payToggle" Content="{Binding toggleText}"
+                                    Padding="14,8" HorizontalAlignment="Left"/>
+                            <Button Grid.Column="1" Classes="menu" Content="···"/>
+                        </Grid>
+                    </StackPanel>
+                </Border>
+            </DataTemplate>
+
+        </Window.Resources>
+
+        <Window.Styles>
+
+            <!-- Tab appearance -->
+            <Style Selector="TabItem">
+                <Setter Property="Background"
+                        Value="{DynamicResource CardBackground}"/>
+                <Setter Property="Foreground"
+                        Value="{DynamicResource TextPrimary}"/>
+            </Style>
+
+            <!-- Selected tab -->
+            <Style Selector="TabItem:selected">
+                <Setter Property="Foreground"
+                        Value="{DynamicResource TextPrimary}"/>
+                <Setter Property="Padding"
+                        Value="15,12"/>
+            </Style>
+
+            <!-- Page header text -->
+            <Style Selector="TextBlock.eyebrow">
+                <Setter Property="FontSize" Value="12"/>
+                <Setter Property="FontWeight" Value="SemiBold"/>
+                <Setter Property="LetterSpacing" Value="1.5"/>
+                <Setter Property="Foreground" Value="{DynamicResource Accent}"/>
+            </Style>
+            <Style Selector="TextBlock.pageTitle">
+                <Setter Property="FontSize" Value="28"/>
+                <Setter Property="FontWeight" Value="Bold"/>
+                <Setter Property="Foreground" Value="{DynamicResource TextPrimary}"/>
+            </Style>
+            <Style Selector="TextBlock.pageSubtitle">
+                <Setter Property="FontSize" Value="13"/>
+                <Setter Property="Foreground" Value="{DynamicResource TextSecondary}"/>
+            </Style>
+            <Style Selector="TextBlock.columnHeader">
+                <Setter Property="FontSize" Value="11"/>
+                <Setter Property="FontWeight" Value="SemiBold"/>
+                <Setter Property="LetterSpacing" Value="1"/>
+                <Setter Property="Foreground" Value="{DynamicResource TextSecondary}"/>
+            </Style>
+            <Style Selector="TextBlock.amount">
+                <Setter Property="FontWeight" Value="SemiBold"/>
+                <Setter Property="Foreground" Value="{DynamicResource TextPrimary}"/>
+            </Style>
+            <Style Selector="TextBlock.amount.income">
+                <Setter Property="Foreground" Value="{DynamicResource Success}"/>
+            </Style>
+            <Style Selector="TextBlock.success">
+                <Setter Property="FontWeight" Value="SemiBold"/>
+                <Setter Property="Foreground" Value="{DynamicResource Success}"/>
+            </Style>
+
+            <!-- Cards, chips -->
+            <Style Selector="Border.card">
+                <Setter Property="Padding" Value="21"/>
+                <Setter Property="Background" Value="{DynamicResource CardBackground}"/>
+                <Setter Property="BorderBrush" Value="{DynamicResource CardBorder}"/>
+                <Setter Property="BorderThickness" Value="1"/>
+                <Setter Property="CornerRadius" Value="12"/>
+                <Setter Property="BoxShadow" Value="0 1 2 0 #07182032"/>
+            </Style>
+            <Style Selector="Border.chip">
+                <Setter Property="Padding" Value="10,4"/>
+                <Setter Property="CornerRadius" Value="12"/>
+                <Setter Property="Background" Value="{DynamicResource ChipBackground}"/>
+            </Style>
+            <Style Selector="Border.chip > TextBlock">
+                <Setter Property="FontSize" Value="12"/>
+                <Setter Property="FontWeight" Value="SemiBold"/>
+                <Setter Property="Foreground" Value="{DynamicResource TextSecondary}"/>
+            </Style>
+            <Style Selector="Border.chip.paid">
+                <Setter Property="Background" Value="{DynamicResource SuccessBackground}"/>
+            </Style>
+            <Style Selector="Border.chip.paid > TextBlock">
+                <Setter Property="Foreground" Value="{DynamicResource Success}"/>
+            </Style>
+            <Style Selector="Border.chip.due">
+                <Setter Property="Background" Value="{DynamicResource WarningBackground}"/>
+            </Style>
+            <Style Selector="Border.chip.due > TextBlock">
+                <Setter Property="Foreground" Value="{DynamicResource Warning}"/>
+            </Style>
+            <Style Selector="Border.chip.overdue">
+                <Setter Property="Background" Value="{DynamicResource DangerBackground}"/>
+            </Style>
+            <Style Selector="Border.chip.overdue > TextBlock">
+                <Setter Property="Foreground" Value="{DynamicResource Danger}"/>
+            </Style>
+
+            <!-- Buttons / dropdown -->
+            <Style Selector="Button.primary">
+                <Setter Property="Background" Value="{DynamicResource Accent}"/>
+                <Setter Property="Foreground" Value="White"/>
+                <Setter Property="FontWeight" Value="SemiBold"/>
+                <Setter Property="CornerRadius" Value="8"/>
+                <Setter Property="Padding" Value="18,12"/>
+            </Style>
+            <Style Selector="Button.primary:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+                <Setter Property="Background" Value="{DynamicResource Accent}"/>
+                <Setter Property="Foreground" Value="White"/>
+                <Setter Property="Opacity" Value="0.9"/>
+            </Style>
+            <Style Selector="Button.secondary">
+                <Setter Property="Background" Value="{DynamicResource CardBackground}"/>
+                <Setter Property="Foreground" Value="{DynamicResource TextPrimary}"/>
+                <Setter Property="BorderBrush" Value="{DynamicResource InputBorder}"/>
+                <Setter Property="BorderThickness" Value="1"/>
+                <Setter Property="FontWeight" Value="SemiBold"/>
+                <Setter Property="CornerRadius" Value="8"/>
+                <Setter Property="Padding" Value="18,12"/>
+            </Style>
+            <Style Selector="Button.secondary:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+                <Setter Property="Background" Value="{DynamicResource WindowBackground}"/>
+                <Setter Property="BorderBrush" Value="{DynamicResource InputBorder}"/>
+                <Setter Property="Foreground" Value="{DynamicResource TextPrimary}"/>
+            </Style>
+            <Style Selector="Button.menu">
+                <Setter Property="Background" Value="Transparent"/>
+                <Setter Property="Foreground" Value="{DynamicResource TextSecondary}"/>
+            </Style>
+            <Style Selector="Button.menu:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+                <Setter Property="Background" Value="{DynamicResource ChipBackground}"/>
+                <Setter Property="Foreground" Value="{DynamicResource TextPrimary}"/>
+            </Style>
+            <Style Selector="ComboBox.period">
+                <Setter Property="Background" Value="{DynamicResource CardBackground}"/>
+                <Setter Property="Foreground" Value="{DynamicResource TextPrimary}"/>
+                <Setter Property="BorderBrush" Value="{DynamicResource InputBorder}"/>
+                <Setter Property="CornerRadius" Value="8"/>
+                <Setter Property="Padding" Value="16,12"/>
+                <Setter Property="MinWidth" Value="170"/>
+            </Style>
+
+            <!-- Report change badges (arrow + percent are set from the code) -->
+            <Style Selector="Border.badge">
+                <Setter Property="Background" Value="{DynamicResource ChipBackground}"/>
+            </Style>
+            <Style Selector="Border.badge.up">
+                <Setter Property="Background" Value="{DynamicResource SuccessBackground}"/>
+            </Style>
+            <Style Selector="Border.badge.down">
+                <Setter Property="Background" Value="{DynamicResource DangerBackground}"/>
+            </Style>
+            <Style Selector="Path.up">
+                <Setter Property="Stroke" Value="{DynamicResource Success}"/>
+            </Style>
+            <Style Selector="Path.down">
+                <Setter Property="Stroke" Value="{DynamicResource Danger}"/>
+            </Style>
+            <Style Selector="TextBlock.change">
+                <Setter Property="FontWeight" Value="SemiBold"/>
+                <Setter Property="Foreground" Value="{DynamicResource TextSecondary}"/>
+            </Style>
+            <Style Selector="TextBlock.change.up">
+                <Setter Property="Foreground" Value="{DynamicResource Success}"/>
+            </Style>
+            <Style Selector="TextBlock.change.down">
+                <Setter Property="Foreground" Value="{DynamicResource Danger}"/>
+            </Style>
+
+            <!-- Form fields (Add transaction + Settings) -->
+            <Style Selector="TextBlock.fieldLabel">
+                <Setter Property="FontSize" Value="13"/>
+                <Setter Property="FontWeight" Value="SemiBold"/>
+                <Setter Property="Foreground" Value="{DynamicResource TextPrimary}"/>
+            </Style>
+            <Style Selector="TextBox.field">
+                <Setter Property="Background" Value="{DynamicResource InputBackground}"/>
+                <Setter Property="Foreground" Value="{DynamicResource TextPrimary}"/>
+                <Setter Property="BorderBrush" Value="{DynamicResource InputBorder}"/>
+                <Setter Property="CornerRadius" Value="10"/>
+                <Setter Property="Padding" Value="14,12"/>
+                <Setter Property="MinHeight" Value="46"/>
+            </Style>
+            <Style Selector="NumericUpDown.field">
+                <Setter Property="Background" Value="{DynamicResource InputBackground}"/>
+                <Setter Property="Foreground" Value="{DynamicResource TextPrimary}"/>
+                <Setter Property="BorderBrush" Value="{DynamicResource InputBorder}"/>
+                <Setter Property="CornerRadius" Value="10"/>
+                <Setter Property="MinHeight" Value="46"/>
+            </Style>
+            <Style Selector="ComboBox.field">
+                <Setter Property="Background" Value="{DynamicResource InputBackground}"/>
+                <Setter Property="Foreground" Value="{DynamicResource TextPrimary}"/>
+                <Setter Property="BorderBrush" Value="{DynamicResource InputBorder}"/>
+                <Setter Property="CornerRadius" Value="10"/>
+                <Setter Property="Padding" Value="14,12"/>
+                <Setter Property="MinHeight" Value="46"/>
+                <Setter Property="HorizontalAlignment" Value="Stretch"/>
+            </Style>
+
+            <!-- Expense / Income switch -->
+            <Style Selector="Button.segment">
+                <Setter Property="Background" Value="Transparent"/>
+                <Setter Property="Foreground" Value="{DynamicResource TextSecondary}"/>
+                <Setter Property="BorderBrush" Value="Transparent"/>
+                <Setter Property="BorderThickness" Value="1"/>
+                <Setter Property="FontWeight" Value="SemiBold"/>
+                <Setter Property="CornerRadius" Value="8"/>
+                <Setter Property="Padding" Value="0,10"/>
+                <Setter Property="HorizontalAlignment" Value="Stretch"/>
+                <Setter Property="HorizontalContentAlignment" Value="Center"/>
+            </Style>
+            <Style Selector="Button.segment:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+                <Setter Property="Background" Value="Transparent"/>
+                <Setter Property="BorderBrush" Value="Transparent"/>
+                <Setter Property="Foreground" Value="{DynamicResource TextPrimary}"/>
+            </Style>
+            <Style Selector="Button.segment.selected">
+                <Setter Property="Background" Value="{DynamicResource CardBackground}"/>
+                <Setter Property="BorderBrush" Value="{DynamicResource CardBorder}"/>
+                <Setter Property="Foreground" Value="{DynamicResource TextPrimary}"/>
+            </Style>
+            <Style Selector="Button.segment.selected:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+                <Setter Property="Background" Value="{DynamicResource CardBackground}"/>
+                <Setter Property="BorderBrush" Value="{DynamicResource CardBorder}"/>
+                <Setter Property="Foreground" Value="{DynamicResource TextPrimary}"/>
+            </Style>
+
+            <!-- Link button ("View all") -->
+            <Style Selector="Button.link">
+                <Setter Property="Background" Value="Transparent"/>
+                <Setter Property="Foreground" Value="{DynamicResource Accent}"/>
+                <Setter Property="FontWeight" Value="SemiBold"/>
+                <Setter Property="Padding" Value="8,4"/>
+            </Style>
+            <Style Selector="Button.link:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+                <Setter Property="Background" Value="{DynamicResource ChipBackground}"/>
+                <Setter Property="Foreground" Value="{DynamicResource Accent}"/>
+            </Style>
+
+            <!-- Delete -->
+            <Style Selector="Button.danger">
+                <Setter Property="Background" Value="{DynamicResource Danger}"/>
+                <Setter Property="Foreground" Value="White"/>
+                <Setter Property="FontWeight" Value="SemiBold"/>
+                <Setter Property="CornerRadius" Value="8"/>
+                <Setter Property="Padding" Value="18,12"/>
+            </Style>
+            <Style Selector="Button.danger:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+                <Setter Property="Background" Value="{DynamicResource Danger}"/>
+                <Setter Property="Foreground" Value="White"/>
+                <Setter Property="Opacity" Value="0.9"/>
+            </Style>
+            <Style Selector="MenuItem.danger">
+                <Setter Property="Foreground" Value="{DynamicResource Danger}"/>
+            </Style>
+            <Style Selector="CalendarDatePicker.field">
+                <Setter Property="Background" Value="{DynamicResource InputBackground}"/>
+                <Setter Property="Foreground" Value="{DynamicResource TextPrimary}"/>
+                <Setter Property="BorderBrush" Value="{DynamicResource InputBorder}"/>
+                <Setter Property="CornerRadius" Value="10"/>
+                <Setter Property="MinHeight" Value="46"/>
+                <Setter Property="HorizontalAlignment" Value="Stretch"/>
+            </Style>
+
+            <!-- Scrollbar: keeps the thin line look, it no longer grows into a wide bar with arrows when the mouse is over it -->
+            <Style Selector="ScrollBar /template/ RepeatButton#PART_LineUpButton">
+                <Setter Property="IsVisible" Value="False"/>
+            </Style>
+            <Style Selector="ScrollBar /template/ RepeatButton#PART_LineDownButton">
+                <Setter Property="IsVisible" Value="False"/>
+            </Style>
+            <Style Selector="ScrollBar[IsExpanded=true] /template/ Grid#Root">
+                <Setter Property="Background" Value="Transparent"/>
+            </Style>
+            <Style Selector="ScrollBar[IsExpanded=true] /template/ Rectangle#TrackRect">
+                <Setter Property="Opacity" Value="0"/>
+            </Style>
+            <Style Selector="ScrollBar:vertical[IsExpanded=true] /template/ Thumb">
+                <Setter Property="RenderTransform" Value="{DynamicResource VerticalSmallScrollThumbScaleTransform}"/>
+            </Style>
+            <Style Selector="ScrollBar:horizontal[IsExpanded=true] /template/ Thumb">
+                <Setter Property="RenderTransform" Value="{DynamicResource HorizontalSmallScrollThumbScaleTransform}"/>
+            </Style>
+
+            <!-- Scrollbars: keep the thin line look, don't grow into the wide bar with arrows when hovered -->
+            <Style Selector="ScrollBar[IsExpanded=true] /template/ Grid#Root">
+                <Setter Property="Background" Value="Transparent"/>
+            </Style>
+            <Style Selector="ScrollBar[IsExpanded=true] /template/ Rectangle#TrackRect">
+                <Setter Property="Opacity" Value="0"/>
+            </Style>
+            <Style Selector="ScrollBar[IsExpanded=true] /template/ RepeatButton">
+                <Setter Property="Opacity" Value="0"/>
+            </Style>
+            <Style Selector="ScrollBar:vertical[IsExpanded=true] /template/ Thumb">
+                <Setter Property="Background" Value="{DynamicResource ScrollBarPanningThumbBackground}"/>
+                <Setter Property="RenderTransform" Value="{DynamicResource VerticalSmallScrollThumbScaleTransform}"/>
+            </Style>
+            <Style Selector="ScrollBar:horizontal[IsExpanded=true] /template/ Thumb">
+                <Setter Property="Background" Value="{DynamicResource ScrollBarPanningThumbBackground}"/>
+                <Setter Property="RenderTransform" Value="{DynamicResource HorizontalSmallScrollThumbScaleTransform}"/>
+            </Style>
+
+        </Window.Styles>
+        
+        <Panel>
+<!-- Main Stuff -->
+        <Grid ColumnDefinitions="8,*" Margin="5">
+        <Border Grid.Column="0"
+            Background="{DynamicResource Accent}"/>
+
+
+        <Grid Grid.Column="1" RowDefinitions="Auto,*">
+        <TextBlock Grid.Row="0" Margin="5" FontSize="42">Auditly</TextBlock>
+        <UserControl Grid.Row="1">
+          <TabControl x:Name="MainTabs" Margin="5" TabStripPlacement="Left">
+            <TabItem Header="Overview" CornerRadius="12">
+              <ScrollViewer Padding="0,0,16,0">
+                <StackPanel Orientation="Vertical" Spacing="10">
+                <!-- Page header -->
+                <Grid ColumnDefinitions="*,Auto" Margin="0,0,0,10">
+                    <StackPanel Grid.Column="0" Spacing="2">
+                        <TextBlock x:Name="CompanyNameOverview" Classes="eyebrow">YOUR COMPANY</TextBlock>
+                        <TextBlock Classes="pageTitle">Overview</TextBlock>
+                        <TextBlock Classes="pageSubtitle">Here’s how your business is doing this month.</TextBlock>
+                    </StackPanel>
+                    <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="10" VerticalAlignment="Bottom">
+                        <ComboBox x:Name="PeriodOverview" Classes="period" SelectedIndex="1" SelectionChanged="PeriodChanged">
+                            <ComboBoxItem>Last 3 months</ComboBoxItem>
+                            <ComboBoxItem>Last 6 months</ComboBoxItem>
+                            <ComboBoxItem>Last 12 months</ComboBoxItem>
+                            <ComboBoxItem>This year</ComboBoxItem>
+                        </ComboBox>
+                        <Button Classes="primary" Click="OpenAddTransaction">+  Add transaction</Button>
+                    </StackPanel>
+                </Grid>
+
+                <!-- Summary cards -->
+                <Grid ColumnDefinitions="*,*,*,*">
+                    <Border Grid.Column="0" Classes="card" Margin="0,0,7,0">
+                        <StackPanel Spacing="10">
+                            <TextBlock Classes="pageSubtitle">Total balance</TextBlock>
+                            <TextBlock x:Name="TotalBalance" FontSize="28" FontWeight="Bold" Foreground="{DynamicResource TextPrimary}">$0.00</TextBlock>
+                            <!-- The arrow, color and number in here are filled in by the code -->
+                            <StackPanel x:Name="OverviewBalanceChange" Orientation="Horizontal" Spacing="8">
+                                <Border Classes="badge" Width="22" Height="22" CornerRadius="11">
+                                    <Path Data="M0,5 L4,1 L8,5" StrokeThickness="1.5"
+                                          HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                </Border>
+                                <TextBlock Classes="change" VerticalAlignment="Center">—</TextBlock>
+                                <TextBlock Classes="pageSubtitle" VerticalAlignment="Center">vs last month</TextBlock>
+                            </StackPanel>
+                        </StackPanel>
+                    </Border>
+                    <Border Grid.Column="1" Classes="card" Margin="4,0,3,0">
+                        <StackPanel Spacing="10">
+                            <TextBlock Classes="pageSubtitle">Income</TextBlock>
+                            <TextBlock x:Name="OverviewIncome" FontSize="28" FontWeight="Bold" Foreground="{DynamicResource TextPrimary}">$0.00</TextBlock>
+                            <!-- The arrow, color and number in here are filled in by the code -->
+                            <StackPanel x:Name="OverviewIncomeChange" Orientation="Horizontal" Spacing="8">
+                                <Border Classes="badge" Width="22" Height="22" CornerRadius="11">
+                                    <Path Data="M0,5 L4,1 L8,5" StrokeThickness="1.5"
+                                          HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                </Border>
+                                <TextBlock Classes="change" VerticalAlignment="Center">—</TextBlock>
+                                <TextBlock Classes="pageSubtitle" VerticalAlignment="Center">vs last month</TextBlock>
+                            </StackPanel>
+                        </StackPanel>
+                    </Border>
+                    <Border Grid.Column="2" Classes="card" Margin="3,0,4,0">
+                        <StackPanel Spacing="10">
+                            <TextBlock Classes="pageSubtitle">Expenses</TextBlock>
+                            <TextBlock x:Name="OverviewExpenses" FontSize="28" FontWeight="Bold" Foreground="{DynamicResource TextPrimary}">$0.00</TextBlock>
+                            <!-- The arrow, color and number in here are filled in by the code -->
+                            <StackPanel x:Name="OverviewExpensesChange" Orientation="Horizontal" Spacing="8">
+                                <Border Classes="badge" Width="22" Height="22" CornerRadius="11">
+                                    <Path Data="M0,5 L4,1 L8,5" StrokeThickness="1.5"
+                                          HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                </Border>
+                                <TextBlock Classes="change" VerticalAlignment="Center">—</TextBlock>
+                                <TextBlock Classes="pageSubtitle" VerticalAlignment="Center">vs last month</TextBlock>
+                            </StackPanel>
+                        </StackPanel>
+                    </Border>
+                    <Border Grid.Column="3" Classes="card" Margin="7,0,0,0">
+                        <StackPanel Spacing="10">
+                            <TextBlock Classes="pageSubtitle">Net profit</TextBlock>
+                            <TextBlock x:Name="OverviewProfit" FontSize="28" FontWeight="Bold" Foreground="{DynamicResource TextPrimary}">$0.00</TextBlock>
+                            <!-- The arrow, color and number in here are filled in by the code -->
+                            <StackPanel x:Name="OverviewProfitChange" Orientation="Horizontal" Spacing="8">
+                                <Border Classes="badge" Width="22" Height="22" CornerRadius="11">
+                                    <Path Data="M0,5 L4,1 L8,5" StrokeThickness="1.5"
+                                          HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                </Border>
+                                <TextBlock Classes="change" VerticalAlignment="Center">—</TextBlock>
+                                <TextBlock Classes="pageSubtitle" VerticalAlignment="Center">vs last month</TextBlock>
+                            </StackPanel>
+                        </StackPanel>
+                    </Border>
+                </Grid>
+
+                <!-- Cash flow chart (drawn by the code, same as the Reports tab) -->
+                <Border Classes="card" Margin="0,2,0,12">
+                    <StackPanel Spacing="4">
+                        <Grid ColumnDefinitions="*,Auto">
+                            <StackPanel Grid.Column="0" Spacing="2">
+                                <TextBlock FontSize="16" FontWeight="SemiBold" Foreground="{DynamicResource TextPrimary}">Cash flow</TextBlock>
+                                <TextBlock x:Name="OverviewCashFlowSubtitle" Classes="pageSubtitle">Money in and out over last 6 months.</TextBlock>
+                            </StackPanel>
+                            <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="14" VerticalAlignment="Top">
+                                <StackPanel Orientation="Horizontal" Spacing="6">
+                                    <Ellipse Width="8" Height="8" Fill="{DynamicResource Accent}"/>
+                                    <TextBlock Classes="pageSubtitle" VerticalAlignment="Center">Income</TextBlock>
+                                </StackPanel>
+                                <StackPanel Orientation="Horizontal" Spacing="6">
+                                    <Ellipse Width="8" Height="8" Fill="{DynamicResource TextSecondary}"/>
+                                    <TextBlock Classes="pageSubtitle" VerticalAlignment="Center">Expenses</TextBlock>
+                                </StackPanel>
+                            </StackPanel>
+                        </Grid>
+
+                        <Grid ColumnDefinitions="40,*" Height="180" Margin="0,16,0,0">
+                            <Grid Grid.Column="0" RowDefinitions="*,*,*,*">
+                                <TextBlock x:Name="OverviewChartTop" Grid.Row="0" Classes="pageSubtitle" FontSize="11" VerticalAlignment="Top">$0</TextBlock>
+                                <TextBlock x:Name="OverviewChartMid" Grid.Row="1" Classes="pageSubtitle" FontSize="11" VerticalAlignment="Top">$0</TextBlock>
+                                <TextBlock x:Name="OverviewChartLow" Grid.Row="2" Classes="pageSubtitle" FontSize="11" VerticalAlignment="Top">$0</TextBlock>
+                                <TextBlock Grid.Row="3" Classes="pageSubtitle" FontSize="11" VerticalAlignment="Top">$0</TextBlock>
+                            </Grid>
+                            <Panel Grid.Column="1">
+                                <Grid RowDefinitions="*,*,*,*">
+                                    <Border Grid.Row="0" BorderBrush="{DynamicResource CardBorder}" BorderThickness="0,1,0,0"/>
+                                    <Border Grid.Row="1" BorderBrush="{DynamicResource CardBorder}" BorderThickness="0,1,0,0"/>
+                                    <Border Grid.Row="2" BorderBrush="{DynamicResource CardBorder}" BorderThickness="0,1,0,0"/>
+                                    <Border Grid.Row="3" BorderBrush="{DynamicResource CardBorder}" BorderThickness="0,1,0,0"/>
+                                </Grid>
+                                <Path x:Name="OverviewIncomeArea" Stretch="Fill">
+                                    <Path.Fill>
+                                        <LinearGradientBrush StartPoint="0%,0%" EndPoint="0%,100%">
+                                            <GradientStop Color="#302563EB" Offset="0"/>
+                                            <GradientStop Color="#002563EB" Offset="1"/>
+                                        </LinearGradientBrush>
+                                    </Path.Fill>
+                                </Path>
+                                <Path x:Name="OverviewIncomeLine" Stretch="Fill"
+                                      Stroke="{DynamicResource Accent}" StrokeThickness="2.5"/>
+                                <Path x:Name="OverviewExpenseLine" Stretch="Fill"
+                                      Stroke="{DynamicResource TextSecondary}" StrokeThickness="2" StrokeDashArray="4,4"/>
+                            </Panel>
+                        </Grid>
+
+                        <Grid ColumnDefinitions="40,*">
+                            <UniformGrid x:Name="OverviewChartMonths" Grid.Column="1" Columns="6"/>
+                        </Grid>
+                    </StackPanel>
+                </Border>
+
+                <!-- Latest transactions -->
+                <Border Classes="card" Padding="0" ClipToBounds="True" Margin="0,0,0,12">
+                    <StackPanel>
+                        <Grid ColumnDefinitions="*,Auto" Margin="21,18">
+                            <StackPanel Grid.Column="0" Spacing="2">
+                                <TextBlock FontSize="16" FontWeight="SemiBold" Foreground="{DynamicResource TextPrimary}">Recent transactions</TextBlock>
+                                <TextBlock Classes="pageSubtitle">Your latest incoming and outgoing payments.</TextBlock>
+                            </StackPanel>
+                            <Button Grid.Column="1" Classes="link" VerticalAlignment="Top" Click="ViewAllTransactions">View all</Button>
+                        </Grid>
+
+                        <!-- Column headers -->
+                        <Border Background="{DynamicResource WindowBackground}"
+                                BorderBrush="{DynamicResource CardBorder}"
+                                BorderThickness="0,1,0,1"
+                                Padding="21,12">
+                            <Grid ColumnDefinitions="3*,2*,2*,2*,40">
+                                <TextBlock Grid.Column="0" Classes="columnHeader">NAME</TextBlock>
+                                <TextBlock Grid.Column="1" Classes="columnHeader">CATEGORY</TextBlock>
+                                <TextBlock Grid.Column="2" Classes="columnHeader">DATE</TextBlock>
+                                <TextBlock Grid.Column="3" Classes="columnHeader" HorizontalAlignment="Right">AMOUNT</TextBlock>
+                            </Grid>
+                        </Border>
+
+                        <ItemsControl ItemsSource="{Binding RecentTransactions}" ItemTemplate="{StaticResource TransactionRow}"/>
+                    </StackPanel>
+                </Border>
+                </StackPanel>
+              </ScrollViewer>
+            </TabItem>
+            <TabItem Header="Transactions" CornerRadius="12">
+              <ScrollViewer Padding="0,0,16,0">
+                <StackPanel Orientation="Vertical" Spacing="10">
+                <!-- Page header -->
+                <Grid ColumnDefinitions="*,Auto" Margin="0,0,0,10">
+                    <StackPanel Grid.Column="0" Spacing="2">
+                        <TextBlock x:Name="CompanyNameTransactions" Classes="eyebrow">YOUR COMPANY</TextBlock>
+                        <TextBlock Classes="pageTitle">Transactions</TextBlock>
+                        <TextBlock Classes="pageSubtitle">Review and manage your recent activity.</TextBlock>
+                    </StackPanel>
+                    <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="10" VerticalAlignment="Bottom">
+                        <ComboBox x:Name="PeriodTransactions" Classes="period" SelectedIndex="1" SelectionChanged="PeriodChanged">
+                            <ComboBoxItem>Last 3 months</ComboBoxItem>
+                            <ComboBoxItem>Last 6 months</ComboBoxItem>
+                            <ComboBoxItem>Last 12 months</ComboBoxItem>
+                            <ComboBoxItem>This year</ComboBoxItem>
+                        </ComboBox>
+                        <Button Classes="primary" Click="OpenAddTransaction">+  Add transaction</Button>
+                    </StackPanel>
+                </Grid>
+
+                <!-- Transaction count + export -->
+                <Grid ColumnDefinitions="*,Auto">
+                    <TextBlock Grid.Column="0" Classes="pageSubtitle" VerticalAlignment="Center"
+                               Text="{Binding Transactions.Count, StringFormat='{}{0} transactions'}"/>
+                    <Button Grid.Column="1" Classes="secondary" Click="ExportCsv">↓  Export CSV</Button>
+                </Grid>
+
+                <!-- Recent transactions list -->
+                <Border Classes="card" Padding="0" ClipToBounds="True">
+                    <StackPanel>
+                        <StackPanel Margin="21,18" Spacing="2">
+                            <TextBlock FontSize="16" FontWeight="SemiBold" Foreground="{DynamicResource TextPrimary}">Recent transactions</TextBlock>
+                            <TextBlock Classes="pageSubtitle">Your latest incoming and outgoing payments.</TextBlock>
+                        </StackPanel>
+
+                        <!-- Column headers -->
+                        <Border Background="{DynamicResource WindowBackground}"
+                                BorderBrush="{DynamicResource CardBorder}"
+                                BorderThickness="0,1,0,1"
+                                Padding="21,12">
+                            <Grid ColumnDefinitions="3*,2*,2*,2*,40">
+                                <TextBlock Grid.Column="0" Classes="columnHeader">NAME</TextBlock>
+                                <TextBlock Grid.Column="1" Classes="columnHeader">CATEGORY</TextBlock>
+                                <TextBlock Grid.Column="2" Classes="columnHeader">DATE</TextBlock>
+                                <TextBlock Grid.Column="3" Classes="columnHeader" HorizontalAlignment="Right">AMOUNT</TextBlock>
+                            </Grid>
+                        </Border>
+
+                        <!-- One row per transaction -->
+                        <ItemsControl ItemsSource="{Binding Transactions}" ItemTemplate="{StaticResource TransactionRow}"/>
+                    </StackPanel>
+                </Border>
+                </StackPanel>
+              </ScrollViewer>
+
+            </TabItem>
+            <TabItem Header="Invoices" CornerRadius="12">
+              <ScrollViewer Padding="0,0,16,0">
+                <StackPanel Orientation="Vertical" Spacing="10">
+                <!-- Page header -->
+                <Grid ColumnDefinitions="*,Auto" Margin="0,0,0,10">
+                    <StackPanel Grid.Column="0" Spacing="2">
+                        <TextBlock x:Name="CompanyNameInvoices" Classes="eyebrow">YOUR COMPANY</TextBlock>
+                        <TextBlock Classes="pageTitle">Invoices</TextBlock>
+                        <TextBlock Classes="pageSubtitle">Track what has been paid and what is still due.</TextBlock>
+                    </StackPanel>
+                    <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="10" VerticalAlignment="Bottom">
+                        <ComboBox x:Name="PeriodInvoices" Classes="period" SelectedIndex="1" SelectionChanged="PeriodChanged">
+                            <ComboBoxItem>Last 3 months</ComboBoxItem>
+                            <ComboBoxItem>Last 6 months</ComboBoxItem>
+                            <ComboBoxItem>Last 12 months</ComboBoxItem>
+                            <ComboBoxItem>This year</ComboBoxItem>
+                        </ComboBox>
+                        <Button Classes="primary" Click="OpenAddTransaction">+  Add transaction</Button>
+                    </StackPanel>
+                </Grid>
+
+                <!-- Invoice count + new invoice -->
+                <Grid ColumnDefinitions="*,Auto">
+                    <TextBlock x:Name="InvoiceSummary" Grid.Column="0" Classes="pageSubtitle" VerticalAlignment="Center"/>
+                    <Button Grid.Column="1" Classes="secondary" Click="OpenAddInvoice">+  New invoice</Button>
+                </Grid>
+
+                <!-- Invoice cards -->
+                <TextBlock x:Name="NoInvoicesText" Classes="pageSubtitle" IsVisible="False" Margin="0,10"
+                           Text="No invoices yet, press New invoice to create one."/>
+                <ItemsControl ItemsSource="{Binding Invoices}" ItemTemplate="{StaticResource InvoiceCard}" Margin="-6,0,-6,12">
+                    <ItemsControl.ItemsPanel>
+                        <ItemsPanelTemplate>
+                            <UniformGrid Columns="2"/>
+                        </ItemsPanelTemplate>
+                    </ItemsControl.ItemsPanel>
+                </ItemsControl>
+                </StackPanel>
+              </ScrollViewer>
+            </TabItem>
+            <TabItem Header="Reports" CornerRadius="12">
+              <ScrollViewer Padding="0,0,16,0">
+                <StackPanel Orientation="Vertical" Spacing="10">
+                <!-- Page header -->
+                <Grid ColumnDefinitions="*,Auto" Margin="0,0,0,10">
+                    <StackPanel Grid.Column="0" Spacing="2">
+                        <TextBlock x:Name="CompanyNameReports" Classes="eyebrow">YOUR COMPANY</TextBlock>
+                        <TextBlock Classes="pageTitle">Reports</TextBlock>
+                        <TextBlock Classes="pageSubtitle">Understand the financial health of your business.</TextBlock>
+                    </StackPanel>
+                    <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="10" VerticalAlignment="Bottom">
+                        <ComboBox x:Name="PeriodReports" Classes="period" SelectedIndex="1" SelectionChanged="PeriodChanged">
+                            <ComboBoxItem>Last 3 months</ComboBoxItem>
+                            <ComboBoxItem>Last 6 months</ComboBoxItem>
+                            <ComboBoxItem>Last 12 months</ComboBoxItem>
+                            <ComboBoxItem>This year</ComboBoxItem>
+                        </ComboBox>
+                        <Button Classes="primary" Click="OpenAddTransaction">+  Add transaction</Button>
+                    </StackPanel>
+                </Grid>
+
+                <!-- Summary cards -->
+                <Grid ColumnDefinitions="*,*,*">
+                    <Border Grid.Column="0" Classes="card" Margin="0,0,6,0">
+                        <StackPanel Spacing="10">
+                            <TextBlock Classes="pageSubtitle">Gross margin</TextBlock>
+                            <TextBlock x:Name="GrossMargin" FontSize="28" FontWeight="Bold" Foreground="{DynamicResource TextPrimary}">0.0%</TextBlock>
+                            <!-- The arrow, color and number in here are filled in by the code -->
+                            <StackPanel x:Name="GrossMarginChange" Orientation="Horizontal" Spacing="8">
+                                <Border Classes="badge" Width="22" Height="22" CornerRadius="11">
+                                    <Path Data="M0,5 L4,1 L8,5" StrokeThickness="1.5"
+                                          HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                </Border>
+                                <TextBlock Classes="change" VerticalAlignment="Center">—</TextBlock>
+                                <TextBlock Classes="pageSubtitle" VerticalAlignment="Center">vs last month</TextBlock>
+                            </StackPanel>
+                        </StackPanel>
+                    </Border>
+                    <Border Grid.Column="1" Classes="card" Margin="3,0,3,0">
+                        <StackPanel Spacing="10">
+                            <TextBlock Classes="pageSubtitle">Avg. monthly revenue</TextBlock>
+                            <TextBlock x:Name="AvgRevenue" FontSize="28" FontWeight="Bold" Foreground="{DynamicResource TextPrimary}">$0</TextBlock>
+                            <!-- The arrow, color and number in here are filled in by the code -->
+                            <StackPanel x:Name="AvgRevenueChange" Orientation="Horizontal" Spacing="8">
+                                <Border Classes="badge" Width="22" Height="22" CornerRadius="11">
+                                    <Path Data="M0,5 L4,1 L8,5" StrokeThickness="1.5"
+                                          HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                </Border>
+                                <TextBlock Classes="change" VerticalAlignment="Center">—</TextBlock>
+                                <TextBlock Classes="pageSubtitle" VerticalAlignment="Center">vs last month</TextBlock>
+                            </StackPanel>
+                        </StackPanel>
+                    </Border>
+                    <Border Grid.Column="2" Classes="card" Margin="6,0,0,0">
+                        <StackPanel Spacing="10">
+                            <TextBlock Classes="pageSubtitle">Runway</TextBlock>
+                            <TextBlock x:Name="Runway" FontSize="28" FontWeight="Bold" Foreground="{DynamicResource TextPrimary}">—</TextBlock>
+                            <!-- The arrow, color and number in here are filled in by the code -->
+                            <StackPanel x:Name="RunwayChange" Orientation="Horizontal" Spacing="8">
+                                <Border Classes="badge" Width="22" Height="22" CornerRadius="11">
+                                    <Path Data="M0,5 L4,1 L8,5" StrokeThickness="1.5"
+                                          HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                </Border>
+                                <TextBlock Classes="change" VerticalAlignment="Center">—</TextBlock>
+                                <TextBlock Classes="pageSubtitle" VerticalAlignment="Center">vs last month</TextBlock>
+                            </StackPanel>
+                        </StackPanel>
+                    </Border>
+                </Grid>
+
+                <!-- Cash flow chart (the lines, labels and gridline values are drawn by the code) -->
+                <Border Classes="card" Margin="0,2,0,12">
+                    <StackPanel Spacing="4">
+                        <Grid ColumnDefinitions="*,Auto">
+                            <StackPanel Grid.Column="0" Spacing="2">
+                                <TextBlock FontSize="16" FontWeight="SemiBold" Foreground="{DynamicResource TextPrimary}">Cash flow</TextBlock>
+                                <TextBlock x:Name="CashFlowSubtitle" Classes="pageSubtitle">Money in and out over last 6 months.</TextBlock>
+                            </StackPanel>
+                            <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="14" VerticalAlignment="Top">
+                                <StackPanel Orientation="Horizontal" Spacing="6">
+                                    <Ellipse Width="8" Height="8" Fill="{DynamicResource Accent}"/>
+                                    <TextBlock Classes="pageSubtitle" VerticalAlignment="Center">Income</TextBlock>
+                                </StackPanel>
+                                <StackPanel Orientation="Horizontal" Spacing="6">
+                                    <Ellipse Width="8" Height="8" Fill="{DynamicResource TextSecondary}"/>
+                                    <TextBlock Classes="pageSubtitle" VerticalAlignment="Center">Expenses</TextBlock>
+                                </StackPanel>
+                            </StackPanel>
+                        </Grid>
+
+                        <Grid ColumnDefinitions="40,*" Height="180" Margin="0,16,0,0">
+                            <Grid Grid.Column="0" RowDefinitions="*,*,*,*">
+                                <TextBlock x:Name="ChartTop" Grid.Row="0" Classes="pageSubtitle" FontSize="11" VerticalAlignment="Top">$0</TextBlock>
+                                <TextBlock x:Name="ChartMid" Grid.Row="1" Classes="pageSubtitle" FontSize="11" VerticalAlignment="Top">$0</TextBlock>
+                                <TextBlock x:Name="ChartLow" Grid.Row="2" Classes="pageSubtitle" FontSize="11" VerticalAlignment="Top">$0</TextBlock>
+                                <TextBlock Grid.Row="3" Classes="pageSubtitle" FontSize="11" VerticalAlignment="Top">$0</TextBlock>
+                            </Grid>
+                            <Panel Grid.Column="1">
+                                <Grid RowDefinitions="*,*,*,*">
+                                    <Border Grid.Row="0" BorderBrush="{DynamicResource CardBorder}" BorderThickness="0,1,0,0"/>
+                                    <Border Grid.Row="1" BorderBrush="{DynamicResource CardBorder}" BorderThickness="0,1,0,0"/>
+                                    <Border Grid.Row="2" BorderBrush="{DynamicResource CardBorder}" BorderThickness="0,1,0,0"/>
+                                    <Border Grid.Row="3" BorderBrush="{DynamicResource CardBorder}" BorderThickness="0,1,0,0"/>
+                                </Grid>
+                                <Path x:Name="IncomeArea" Stretch="Fill">
+                                    <Path.Fill>
+                                        <LinearGradientBrush StartPoint="0%,0%" EndPoint="0%,100%">
+                                            <GradientStop Color="#302563EB" Offset="0"/>
+                                            <GradientStop Color="#002563EB" Offset="1"/>
+                                        </LinearGradientBrush>
+                                    </Path.Fill>
+                                </Path>
+                                <Path x:Name="IncomeLine" Stretch="Fill"
+                                      Stroke="{DynamicResource Accent}" StrokeThickness="2.5"/>
+                                <Path x:Name="ExpenseLine" Stretch="Fill"
+                                      Stroke="{DynamicResource TextSecondary}" StrokeThickness="2" StrokeDashArray="4,4"/>
+                            </Panel>
+                        </Grid>
+
+                        <Grid ColumnDefinitions="40,*">
+                            <UniformGrid x:Name="ChartMonths" Grid.Column="1" Columns="6"/>
+                        </Grid>
+                    </StackPanel>
+                </Border>
+                </StackPanel>
+              </ScrollViewer>
+            </TabItem>
+            <TabItem Header="Settings" CornerRadius="12">
+              <ScrollViewer Padding="0,0,16,0">
+                <StackPanel Orientation="Vertical" Spacing="10">
+                <!-- Page header -->
+                <Grid ColumnDefinitions="*,Auto" Margin="0,0,0,10">
+                    <StackPanel Grid.Column="0" Spacing="2">
+                        <TextBlock x:Name="CompanyNameSettings" Classes="eyebrow">YOUR COMPANY</TextBlock>
+                        <TextBlock Classes="pageTitle">Settings</TextBlock>
+                        <TextBlock Classes="pageSubtitle">Manage your company and account preferences.</TextBlock>
+                    </StackPanel>
+                    <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="10" VerticalAlignment="Bottom">
+                        <ComboBox x:Name="PeriodSettings" Classes="period" SelectedIndex="1" SelectionChanged="PeriodChanged">
+                            <ComboBoxItem>Last 3 months</ComboBoxItem>
+                            <ComboBoxItem>Last 6 months</ComboBoxItem>
+                            <ComboBoxItem>Last 12 months</ComboBoxItem>
+                            <ComboBoxItem>This year</ComboBoxItem>
+                        </ComboBox>
+                        <Button Classes="primary" Click="OpenAddTransaction">+  Add transaction</Button>
+                    </StackPanel>
+                </Grid>
+
+                <!-- Business profile -->
+                <Border Classes="card">
+                    <StackPanel Spacing="16">
+                        <StackPanel Spacing="2">
+                            <TextBlock FontSize="16" FontWeight="SemiBold" Foreground="{DynamicResource TextPrimary}">Business profile</TextBlock>
+                            <TextBlock Classes="pageSubtitle">Information shown across your workspace.</TextBlock>
+                        </StackPanel>
+                        <Border Height="1" Background="{DynamicResource CardBorder}"/>
+                        <Grid ColumnDefinitions="*,Auto">
+                            <StackPanel Grid.Column="0" Spacing="6" Margin="0,0,16,0">
+                                <TextBlock Classes="fieldLabel">Business name</TextBlock>
+                                <TextBox x:Name="CompanyNameBox" Classes="field"/>
+                            </StackPanel>
+                            <Button Grid.Column="1" Classes="primary" VerticalAlignment="Bottom" Click="SaveSettings">Save changes</Button>
+                        </Grid>
+                    </StackPanel>
+                </Border>
+
+                <!-- Appearance -->
+                <Border Classes="card">
+                    <Grid ColumnDefinitions="*,Auto">
+                        <StackPanel Grid.Column="0" Spacing="2" VerticalAlignment="Center">
+                            <TextBlock FontSize="16" FontWeight="SemiBold" Foreground="{DynamicResource TextPrimary}">Dark mode</TextBlock>
+                            <TextBlock Classes="pageSubtitle">Switch between the light and dark look of the app.</TextBlock>
+                        </StackPanel>
+                        <ToggleSwitch x:Name="DarkModeSwitch" Grid.Column="1" VerticalAlignment="Center"
+                                      IsCheckedChanged="DarkModeChanged"/>
+                    </Grid>
+                </Border>
+
+                <!-- Export Location -->
+                <Border Classes="card">
+                    <StackPanel Spacing="16">
+                        <StackPanel Spacing="2">
+                            <TextBlock FontSize="16" FontWeight="SemiBold" Foreground="{DynamicResource TextPrimary}">Export location</TextBlock>
+                            <TextBlock Classes="pageSubtitle">Where Export CSV saves its file. It uses your Desktop unless you choose a folder.</TextBlock>
+                        </StackPanel>
+                        <Grid ColumnDefinitions="*,Auto,Auto">
+                            <Border Grid.Column="0" Margin="0,0,10,0" Padding="14,12" CornerRadius="10" BorderThickness="1"
+                                    Background="{DynamicResource InputBackground}" BorderBrush="{DynamicResource InputBorder}">
+                                <TextBlock x:Name="ExportFolderText" TextTrimming="CharacterEllipsis"
+                                           Foreground="{DynamicResource TextPrimary}" VerticalAlignment="Center"/>
+                            </Border>
+                            <Button Grid.Column="1" Classes="secondary" Margin="0,0,10,0" Click="ChooseExportFolder">Choose folder</Button>
+                            <Button Grid.Column="2" Classes="secondary" Click="UseDesktopForExport">Use Desktop</Button>
+                        </Grid>
+                    </StackPanel>
+                </Border>
+
+                <!-- Reset Data -->
+                <Border Classes="card" Margin="0,0,0,12">
+                    <Grid ColumnDefinitions="*,Auto">
+                        <StackPanel Grid.Column="0" Spacing="2" VerticalAlignment="Center" Margin="0,0,16,0">
+                            <TextBlock FontSize="16" FontWeight="SemiBold" Foreground="{DynamicResource TextPrimary}">Reset data</TextBlock>
+                            <TextBlock Classes="pageSubtitle" TextWrapping="Wrap">Deletes all saved transactions and invoices and puts the settings back to their defaults.</TextBlock>
+                        </StackPanel>
+                        <Button Grid.Column="1" Classes="danger" VerticalAlignment="Center" Click="AskResetData">Reset data</Button>
+                    </Grid>
+                </Border>
+                </StackPanel>
+              </ScrollViewer>
+            </TabItem>
+         </TabControl>
+
+        </UserControl>
+        </Grid>
+    </Grid>
+
+<!-- Add Transaction Overlay -->
+<!--
+Every "Add transaction" button opens this. It sits above the tabs but below the notifications.
+-->
+<Grid x:Name="AddTransactionOverlay" IsVisible="False">
+    <Border Background="#80111827"/>
+    <ScrollViewer>
+        <Border Classes="card" Padding="28" Width="440" Margin="24" HorizontalAlignment="Center" VerticalAlignment="Center">
+            <StackPanel Spacing="16">
+
+                <Grid ColumnDefinitions="*,Auto">
+                    <StackPanel Grid.Column="0" Spacing="2">
+                        <TextBlock x:Name="TransactionDialogTitle" FontSize="22" FontWeight="Bold" Foreground="{DynamicResource TextPrimary}">Add transaction</TextBlock>
+                        <TextBlock Classes="pageSubtitle">Record income or a business expense.</TextBlock>
+                    </StackPanel>
+                    <Button Grid.Column="1" Classes="menu" Content="✕" VerticalAlignment="Top" Click="CloseAddTransaction"/>
+                </Grid>
+
+                <!-- Expense / Income switch -->
+                <Border Background="{DynamicResource ChipBackground}" CornerRadius="10" Padding="4">
+                    <Grid ColumnDefinitions="*,*">
+                        <Button x:Name="ExpenseButton" Grid.Column="0" Classes="segment selected" Content="Expense" Click="SelectExpense"/>
+                        <Button x:Name="IncomeButton" Grid.Column="1" Classes="segment" Content="Income" Click="SelectIncome"/>
+                    </Grid>
+                </Border>
+
+                <StackPanel Spacing="6">
+                    <TextBlock Classes="fieldLabel">Merchant or client</TextBlock>
+                    <TextBox x:Name="TransactionName" Classes="field" Watermark="e.g. Linear"/>
+                </StackPanel>
+
+                <StackPanel Spacing="6">
+                    <TextBlock Classes="fieldLabel">Amount</TextBlock>
+                    <NumericUpDown x:Name="TransactionBox" Classes="field" Minimum="0" Increment="1"
+                                   FormatString="0.00" Watermark="0.00">
+                        <NumericUpDown.InnerLeftContent>
+                            <TextBlock Text="$" FontWeight="SemiBold" Margin="14,0,0,0"
+                                       Foreground="{DynamicResource TextSecondary}" VerticalAlignment="Center"/>
+                        </NumericUpDown.InnerLeftContent>
+                    </NumericUpDown>
+                </StackPanel>
+
+                <StackPanel Spacing="6">
+                    <TextBlock Classes="fieldLabel">Category</TextBlock>
+                    <ComboBox x:Name="TransactionCategoryBox" Classes="field"/>
+                </StackPanel>
+
+                <StackPanel Spacing="6">
+                    <TextBlock Classes="fieldLabel">Date</TextBlock>
+                    <CalendarDatePicker x:Name="TransactionDateBox" Classes="field"/>
+                </StackPanel>
+
+                <Border Height="1" Background="{DynamicResource CardBorder}"/>
+                <StackPanel Orientation="Horizontal" Spacing="10" HorizontalAlignment="Right">
+                    <Button Classes="secondary" Click="CloseAddTransaction">Cancel</Button>
+                    <Button x:Name="TransactionSubmitButton" Classes="primary" Click="AddTransaction">Add transaction</Button>
+                </StackPanel>
+
+            </StackPanel>
+        </Border>
+    </ScrollViewer>
+</Grid>
+
+<!-- Invoice Overlay (new invoice / edit invoice) -->
+<Grid x:Name="InvoiceOverlay" IsVisible="False">
+    <Border Background="#80111827"/>
+    <ScrollViewer>
+        <Border Classes="card" Padding="28" Width="440" Margin="24" HorizontalAlignment="Center" VerticalAlignment="Center">
+            <StackPanel Spacing="16">
+
+                <Grid ColumnDefinitions="*,Auto">
+                    <StackPanel Grid.Column="0" Spacing="2">
+                        <TextBlock x:Name="InvoiceDialogTitle" FontSize="22" FontWeight="Bold" Foreground="{DynamicResource TextPrimary}">New invoice</TextBlock>
+                        <TextBlock Classes="pageSubtitle">Track what has been paid and what is still due.</TextBlock>
+                    </StackPanel>
+                    <Button Grid.Column="1" Classes="menu" Content="✕" VerticalAlignment="Top" Click="CloseInvoice"/>
+                </Grid>
+
+                <StackPanel Spacing="6">
+                    <TextBlock Classes="fieldLabel">Client</TextBlock>
+                    <TextBox x:Name="InvoiceClientBox" Classes="field" Watermark="e.g. Acme Studio"/>
+                </StackPanel>
+
+                <StackPanel Spacing="6">
+                    <TextBlock Classes="fieldLabel">Amount</TextBlock>
+                    <NumericUpDown x:Name="InvoiceAmountBox" Classes="field" Minimum="0" Increment="1"
+                                   FormatString="0.00" Watermark="0.00">
+                        <NumericUpDown.InnerLeftContent>
+                            <TextBlock Text="$" FontWeight="SemiBold" Margin="14,0,0,0"
+                                       Foreground="{DynamicResource TextSecondary}" VerticalAlignment="Center"/>
+                        </NumericUpDown.InnerLeftContent>
+                    </NumericUpDown>
+                </StackPanel>
+
+                <StackPanel Spacing="6">
+                    <TextBlock Classes="fieldLabel">Due date</TextBlock>
+                    <CalendarDatePicker x:Name="InvoiceDueBox" Classes="field"/>
+                </StackPanel>
+
+                <Grid ColumnDefinitions="*,Auto">
+                    <StackPanel Grid.Column="0" Spacing="2" VerticalAlignment="Center" Margin="0,0,16,0">
+                        <TextBlock Classes="fieldLabel">Paid</TextBlock>
+                        <TextBlock Classes="pageSubtitle" TextWrapping="Wrap">Paid invoices show up as income in your transactions and reports.</TextBlock>
+                    </StackPanel>
+                    <ToggleSwitch x:Name="InvoicePaidSwitch" Grid.Column="1" VerticalAlignment="Center"/>
+                </Grid>
+
+                <Border Height="1" Background="{DynamicResource CardBorder}"/>
+                <StackPanel Orientation="Horizontal" Spacing="10" HorizontalAlignment="Right">
+                    <Button Classes="secondary" Click="CloseInvoice">Cancel</Button>
+                    <Button x:Name="InvoiceSubmitButton" Classes="primary" Click="SaveInvoice">Create invoice</Button>
+                </StackPanel>
+
+            </StackPanel>
+        </Border>
+    </ScrollViewer>
+</Grid>
+
+<!-- Delete Transaction Overlay -->
+<Grid x:Name="DeleteOverlay" IsVisible="False">
+    <Border Background="#80111827"/>
+    <Border Classes="card" Padding="28" Width="400" Margin="24" HorizontalAlignment="Center" VerticalAlignment="Center">
+        <StackPanel Spacing="16">
+            <StackPanel Spacing="4">
+                <TextBlock x:Name="DeleteTitle" FontSize="22" FontWeight="Bold" Foreground="{DynamicResource TextPrimary}">Delete transaction?</TextBlock>
+                <TextBlock x:Name="DeleteMessage" Classes="pageSubtitle" TextWrapping="Wrap"/>
+            </StackPanel>
+            <StackPanel Orientation="Horizontal" Spacing="10" HorizontalAlignment="Right">
+                <Button Classes="secondary" Click="CancelDelete">Cancel</Button>
+                <Button Classes="danger" Click="ConfirmDelete">Delete</Button>
+            </StackPanel>
+        </StackPanel>
+    </Border>
+</Grid>
+
+<!-- Reset Data Overlay -->
+<Grid x:Name="ResetOverlay" IsVisible="False">
+    <Border Background="#80111827"/>
+    <Border Classes="card" Padding="28" Width="400" Margin="24" HorizontalAlignment="Center" VerticalAlignment="Center">
+        <StackPanel Spacing="16">
+            <StackPanel Spacing="4">
+                <TextBlock FontSize="22" FontWeight="Bold" Foreground="{DynamicResource TextPrimary}">Are you sure?</TextBlock>
+                <TextBlock Classes="pageSubtitle" TextWrapping="Wrap">This permanently deletes every saved transaction and invoice and resets the company name, dark mode and export location. It can't be undone.</TextBlock>
+            </StackPanel>
+            <StackPanel Orientation="Horizontal" Spacing="10" HorizontalAlignment="Right">
+                <Button Classes="secondary" Click="CancelReset">Cancel</Button>
+                <Button Classes="danger" Click="ConfirmReset">Yes, reset everything</Button>
+            </StackPanel>
+        </StackPanel>
+    </Border>
+</Grid>
+
+<!-- Notification Overlay -->
+<!--
+This is overlayed on top of the whole program.
+Anything else that isn't a notification should go before this section.
+-->
+<ItemsControl ItemsSource="{Binding Notifications}"
+              HorizontalAlignment="Right"
+              VerticalAlignment="Top"
+              Margin="16"
+              MaxWidth="360"
+              IsHitTestVisible="True">
+
+    <ItemsControl.ItemTemplate>
+        <DataTemplate x:CompileBindings="False">
+            <Border Background="{DynamicResource CardBackground}"
+                    CornerRadius="8"
+                    Padding="12,8"
+                    Margin="0,0,0,8"
+                    BorderBrush="{DynamicResource CardBorder}"
+                    BorderThickness="1">
+
+                <Grid ColumnDefinitions="*,Auto">
+
+                    <TextBlock Text="{Binding Message}"
+                               Foreground="{DynamicResource TextPrimary}"
+                               TextWrapping="Wrap"
+                               VerticalAlignment="Center"/>
+
+                    <Button Grid.Column="1"
+                            Content="×"
+                            Background="Transparent"
+                            Foreground="{DynamicResource TextPrimary}"
+                            Command="{Binding DismissCommand}"/>
+
+                </Grid>
+            </Border>
+            </DataTemplate>
+        </ItemsControl.ItemTemplate>
+
+    </ItemsControl>
+
+    
+    </Panel>
+</Window>
